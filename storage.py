@@ -14,7 +14,7 @@ def laad_transacties():
     for item in gegevens:
         transactie = Transactie(id=item["id"], soort=item["soort"], datum=item["datum"], categorie=item["categorie"], omschrijving=item["omschrijving"], bedrag=item["bedrag"])
         transacties.append(transactie)
-        return transacties
+    return transacties
         
 def bewaar_transacties(transacties):
     gegevens = []
@@ -23,6 +23,7 @@ def bewaar_transacties(transacties):
 
     with BESTAND.open("w", encoding="utf-8") as bestand:
         json.dump(gegevens, bestand, indent=2, ensure_ascii=False)
+
 
 
 

@@ -1,32 +1,250 @@
+from storage import laad_transacties, bewaar_transacties
+from datetime import datetime, time
+from decimal import Decimal, InvalidOperation
+from models import Transactie
+
 print("PERSONAL FINANCE MANAGER")
 print("Welkom bij mijn financieel beheersysteem!")
+
+transacties = laad_transacties()
+categorieen = ["Salaris", "Boodschappen", "Wonen", "Vervoer", "Verzekeringen", "overige" ]
 
 
 def toon_menu():
     
     print("1. Transactie toevoegen")
-    print("2. Transacties bekijken / zoeken")
+    print("2. Transactie bekijken / zoeken")
     print("3. Transactie wijzigen of verwijderen")
     print("4. Budget beheren")
     print("5. Maandoverzicht")
     print("0. Afsluiten")
-while True:
-    toon_menu()   
 
+def voeg_transactie_toe(transacties):    
+    soort = input("Inkomst of uitgave?").strip().lower()
+    if soort not in ("inkomsten", "uitgave"):
+        print("ongeldige soort. kies 'inkomsten' of 'uitgave'")
+        return
+    
+    while True:
+        datum = input("Datum (yyyy-mm-dd): ")
+        try:
+            datetime.strptime(datum, "%Y-%m-%d")
+            break
+        except ValueError:
+            print("Ongeldige datum. Gebruik het formaat yyyy-mm-dd.")
+            
+    for i, categorie in enumerate(categorieen, start=1):
+        print(f"{i}. {categorie}")
+    
+    while True:
+        try:
+            keuze = int(input("Kies een categorie (nummer): "))
+            if 1 <= keuze <= len(categorieen):
+                categorie = categorieen[keuze - 1]
+                break
+            else:
+                print("Ongeldige keuze. Probeer opnieuw.")
+        except ValueError:
+            print("Ongeldige invoer. Voer een nummer in.")
+    
+    while True:
+        omschrijving = input("omschrijving:")
+        if omschrijving.strip():
+            break        
+        print("Omschrijving is verplicht.")
+   
+    while True:
+            bedrag = input("bedrag:")
+            try:
+                bedrag = Decimal(bedrag)
+            except InvalidOperation:
+                print("Ongeldig bedrag. Voer een getal in.")
+                continue
+            if not bedrag.is_finite():
+                print("Voer een geldig eindig bedrag in.")
+                continue
+            if bedrag <= 0:
+                print("Bedrag moet groter zijn dan 0.")
+                continue
+            break
+        
+    nieuw_id = 1
+
+    for bestaande_transactie in transacties:
+        if bestaande_transactie.id >= nieuw_id:
+            nieuw_id = bestaande_transactie.id + 1
+
+    transactie = Transactie(
+        id=nieuw_id,
+        soort=soort,
+        datum=datum,
+        categorie=categorie,
+        omschrijving=omschrijving,
+        bedrag=bedrag
+    )
+
+    transacties.append(transactie)
+    bewaar_transacties(transacties)
+    print("Transactie toegevoegd.")
+
+def toon_transacties(transacties):    
+    if not transacties:
+        print("Geen transacties gevonden.")
+        return 
+    for transactie in transacties:
+            object_dict = transactie.naar_dict()
+            print(f"transactie: {object_dict['omschrijving']} {object_dict['categorie']}: {object_dict['bedrag']}: {object_dict['datum']}: {object_dict['soort']}: {object_dict['id']}")
+
+
+
+def wijzig_transactie(transacties):
+    if not transacties:
+        print("Geen transacties om te wijzigen.")
+        return
+
+    toon_transacties(transacties)
+
+    try:
+        gezocht_id = int(input("Welk transactie-ID wil je zoeken? "))
+    except ValueError:
+        print("Ongeldig ID. Voer een nummer in.")
+        return
+
+    for transactie in transacties:
+        if transactie.id == gezocht_id:
+            toon_transacties([transactie])
+
+            keuze = input("Wil je wijzigen (1) of verwijderen (2)? ")
+
+            if keuze == "1":
+                while True:
+                    print("\nWat wil je wijzigen?")
+                    print("1. Omschrijving")
+                    print("2. Bedrag")
+                    print("3. Datum")
+                    print("4. Categorie")
+                    print("5. Soort")
+                    print("0. Terug")
+
+                    wijzig_keuze = input("Maak een keuze: ")
+
+                    if wijzig_keuze == "0":
+                        return
+
+                    elif wijzig_keuze == "1":
+                        nieuwe_omschrijving = input("Nieuwe omschrijving: ").strip()
+
+                        if nieuwe_omschrijving:
+                            transactie.omschrijving = nieuwe_omschrijving
+                            break
+                        else:
+                            print("Omschrijving is verplicht.")
+
+                    elif wijzig_keuze == "2":
+                        while True:
+                            invoer = input("Nieuw bedrag: ")
+
+                            try:
+                                nieuw_bedrag = Decimal(invoer.replace(",", "."))
+
+                                if not nieuw_bedrag.is_finite() or nieuw_bedrag <= 0:
+                                    print("Bedrag moet groter zijn dan 0.")
+                                    continue
+
+                                if nieuw_bedrag != nieuw_bedrag.quantize(Decimal("0.01")):
+                                    print("Gebruik maximaal twee decimalen.")
+                                    continue
+
+                                transactie.bedrag = nieuw_bedrag
+                                break
+
+                            except InvalidOperation:
+                                print("Ongeldig bedrag. Probeer opnieuw.")
+
+                        break
+
+                    elif wijzig_keuze == "3":
+                        while True:
+                            nieuwe_datum = input("Nieuwe datum (yyyy-mm-dd): ")
+
+                            try:
+                                datetime.strptime(nieuwe_datum, "%Y-%m-%d")
+                                transactie.datum = nieuwe_datum
+                                break
+                            except ValueError:
+                                print("Ongeldige datum.")
+
+                        break
+
+                    elif wijzig_keuze == "4":
+                        print("Beschikbare categorieën:")
+
+                        for i, categorie in enumerate(categorieen, start=1):
+                            print(f"{i}. {categorie}")
+
+                        try:
+                            keuze_categorie = int(input("Kies een categorie: "))
+
+                            if 1 <= keuze_categorie <= len(categorieen):
+                                transactie.categorie = categorieen[keuze_categorie - 1]
+                                break
+                            else:
+                                print("Ongeldige keuze.")
+
+                        except ValueError:
+                            print("Voer een nummer in.")
+
+                    elif wijzig_keuze == "5":
+                        nieuwe_soort = input("Inkomsten of uitgave? ").strip().lower()
+
+                        if nieuwe_soort in ("inkomsten", "uitgave"):
+                            transactie.soort = nieuwe_soort
+                            break
+                        else:
+                            print("Kies inkomsten of uitgave.")
+
+                    else:
+                        print("Ongeldige keuze.")
+
+                bewaar_transacties(transacties)
+                print("Transactie gewijzigd.")
+                return
+
+            elif keuze == "2":
+                transacties.remove(transactie)
+                bewaar_transacties(transacties)
+                print("Transactie verwijderd.")
+                return
+
+            else:
+                print("Ongeldige keuze.")
+                return
+
+    print("Geen transactie gevonden met dit ID.")
+
+
+while True:
+    toon_menu()
     keuze = input("Maak een keuze:")
+
     if keuze == "1":
-        print("Je hebt gekozen voor transactie toevoegen.")
+        voeg_transactie_toe(transacties)
+
     elif keuze == "2":
-        print("je hebt gekoze voor transacties bekijken / zoeken.")
+        toon_transacties(transacties)
+
     elif keuze == "3":
-        print("Je hebt gekozen voor transactie wijzigen of verwijderen.")
+        wijzig_transactie(transacties)
+
     elif keuze == "4":
         print("Je hebt gekozen voor budget beheren.")
+
     elif keuze == "5":
-            print("Je hebt gekozen voor maandoverzicht.")        
+        print("Je hebt gekozen voor maandoverzicht.")
+
     elif keuze == "0":
         print("Programma afgesloten.")
         break
-    else: 
-         print("Ongeldige keuze. Probeer opnieuw.")
-         
+
+    else:
+        print("Ongeldige keuze. Probeer opnieuw.")

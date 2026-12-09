@@ -18,8 +18,8 @@ class TestBudget(TestCase):
         "bedrag": 500
     }
 ])
-def test_budget_opslaan_en_laden(self):
-    with TemporaryDirectory() as tijdelijke_map:
+    def test_budget_opslaan_en_laden(self):
+        with TemporaryDirectory() as tijdelijke_map:
          bestand = Path(tijdelijke_map) / "budgetten_test.json"
          with patch("storage.BESTAND_BUDGETTEN", bestand):
             budgetten = [

@@ -102,7 +102,7 @@ def filter_op_soort(transacties, soort):
     for transactie in transacties:
         if transactie.soort == soort:
             gefilterde_transacties.append(transactie)
-            return gefilterde_transacties
+    return gefilterde_transacties
 
 def wijzig_transactie(transacties):
     if not transacties:
@@ -262,12 +262,13 @@ def toon_maandoverzicht(transacties):
     print(f"Uitgaven: €{uitgaven:.2f}")
     print(f"Saldo: €{saldo:.2f}")
 
-while True:
+if __name__ == "__main__":
+ while True:
     toon_menu()
     keuze = input("Maak een keuze:")
 
     if keuze == "1":
-        voeg_transactie_toe(transacties)
+        voeg_transactie_toe(transacties) 
 
     elif keuze == "2":
         print("1. Alle transacties")
@@ -290,7 +291,7 @@ while True:
         categorie = input("Welke categorie? ").strip()
         maand = input("Voor welke maand? (YYYY-MM): ").strip()
         while True:
-            invoer = input("Wat is het budgetbedrag? ").strip()
+            invoer = input("W:at is het budgetbedrag?").strip()
 
             try:
                 bedrag = Decimal(invoer.replace(",", "."))

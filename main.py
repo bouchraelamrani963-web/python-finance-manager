@@ -241,7 +241,20 @@ while True:
     elif keuze == "4":
         categorie = input("Welke categorie? ").strip()
         maand = input("Voor welke maand? (YYYY-MM): ").strip()
-        bedrag = Decimal(input("Wat is het budgetbedrag? "))
+        while True:
+            invoer = input("Wat is het budgetbedrag? ").strip()
+
+            try:
+                bedrag = Decimal(invoer.replace(",", "."))
+            except InvalidOperation:
+                print("Ongeldig bedrag. Voer een getal in.")
+                continue
+
+            if not bedrag.is_finite() or bedrag <= 0:
+                print("Bedrag moet groter zijn dan 0.")
+                continue
+
+            break
         budgetten = voeg_budget_toe(budgetten, categorie, maand, bedrag)
         bewaar_budgetten(budgetten)
         print("Budget toegevoegd.")

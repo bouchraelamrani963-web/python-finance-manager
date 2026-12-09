@@ -223,7 +223,39 @@ def wijzig_transactie(transacties):
                 return
 
     print("Geen transactie gevonden met dit ID.")
+def toon_maandoverzicht(transacties):
+    maand = input("Voor welke maand? (YYYY-MM): ").strip()
 
+    try:
+        datetime.strptime(maand, "%Y-%m")
+    except ValueError:
+        print("Ongeldige maand. Gebruik YYYY-MM.")
+        return
+
+    maand_transacties = [
+        transactie for transactie in transacties
+        if transactie.datum.startswith(maand)
+    ]
+
+    if not maand_transacties:
+        print("Geen transacties gevonden voor deze maand.")
+        return
+
+    inkomsten = Decimal("0")
+    uitgaven = Decimal("0")
+
+    for transactie in maand_transacties:
+        if transactie.soort == "inkomsten":
+            inkomsten += transactie.bedrag
+        elif transactie.soort == "uitgave":
+            uitgaven += transactie.bedrag
+
+    saldo = inkomsten - uitgaven
+
+    print(f"\nMaandoverzicht {maand}")
+    print(f"Inkomsten: €{inkomsten:.2f}")
+    print(f"Uitgaven: €{uitgaven:.2f}")
+    print(f"Saldo: €{saldo:.2f}")
 
 while True:
     toon_menu()
@@ -260,7 +292,7 @@ while True:
         print("Budget toegevoegd.")
 
     elif keuze == "5":
-        print("Je hebt gekozen voor maandoverzicht.")
+        toon_maandoverzicht(transacties)
 
     elif keuze == "0":
         print("Programma afgesloten.")

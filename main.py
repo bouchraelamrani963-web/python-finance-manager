@@ -97,7 +97,12 @@ def toon_transacties(transacties):
             object_dict = transactie.naar_dict()
             print(f"transactie: {object_dict['omschrijving']} {object_dict['categorie']}: {object_dict['bedrag']}: {object_dict['datum']}: {object_dict['soort']}: {object_dict['id']}")
 
-
+def filter_op_soort(transacties, soort):
+    gefilterde_transacties = []
+    for transactie in transacties:
+        if transactie.soort == soort:
+            gefilterde_transacties.append(transactie)
+            return gefilterde_transacties
 
 def wijzig_transactie(transacties):
     if not transacties:
@@ -265,7 +270,18 @@ while True:
         voeg_transactie_toe(transacties)
 
     elif keuze == "2":
-        toon_transacties(transacties)
+        print("1. Alle transacties")
+        print("2. Alleen inkomsten")
+        print("3. Alleen uitgaven")
+        filter_keuze = input("Maak een keuze: ").strip()
+        if  filter_keuze == "1":
+            toon_transacties(transacties)
+        elif filter_keuze == "2":
+            inkomsten_transacties = [transactie for transactie in transacties if transactie.soort == "inkomsten"]
+            toon_transacties(inkomsten_transacties)        
+        elif filter_keuze == "3":
+            uitgaven_transacties = [transactie for transactie in transacties if transactie.soort == "uitgave"]
+            toon_transacties(uitgaven_transacties)
 
     elif keuze == "3":
         wijzig_transactie(transacties)

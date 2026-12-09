@@ -1,12 +1,14 @@
-from storage import laad_transacties, bewaar_transacties
+from storage import laad_transacties, bewaar_transacties, laad_budgetten, bewaar_budgetten
 from datetime import datetime, time
 from decimal import Decimal, InvalidOperation
 from models import Transactie
+from budget import voeg_budget_toe
 
 print("PERSONAL FINANCE MANAGER")
 print("Welkom bij mijn financieel beheersysteem!")
 
 transacties = laad_transacties()
+budgetten = laad_budgetten()
 categorieen = ["Salaris", "Boodschappen", "Wonen", "Vervoer", "Verzekeringen", "overige" ]
 
 
@@ -237,7 +239,12 @@ while True:
         wijzig_transactie(transacties)
 
     elif keuze == "4":
-        print("Je hebt gekozen voor budget beheren.")
+        categorie = input("Welke categorie? ").strip()
+        maand = input("Voor welke maand? (YYYY-MM): ").strip()
+        bedrag = Decimal(input("Wat is het budgetbedrag? "))
+        budgetten = voeg_budget_toe(budgetten, categorie, maand, bedrag)
+        bewaar_budgetten(budgetten)
+        print("Budget toegevoegd.")
 
     elif keuze == "5":
         print("Je hebt gekozen voor maandoverzicht.")

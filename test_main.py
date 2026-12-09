@@ -5,7 +5,8 @@ from main import toon_maandoverzicht
 from unittest import TestCase
 from models import Transactie
 from main import filter_op_soort
-
+from main import filter_op_soort, filter_op_maand_en_categorie
+from main import sorteer_transacties
 
 class TestFilterOpSoort(TestCase):
     def test_filter_inkomsten(self):
@@ -18,6 +19,42 @@ class TestFilterOpSoort(TestCase):
         resultaat = filter_op_soort(transacties, "inkomsten")
 
         self.assertEqual(len(resultaat), 2)
+
+    def test_sorteren_op_datum(self):
+        transacties = [
+            Transactie(1, "uitgave", "2026-12-07", "Boodschappen", "Supermarkt", "12.50"),
+            Transactie(2, "uitgave", "2026-12-05", "Wonen", "Huur", "900"),
+            Transactie(3, "uitgave", "2026-12-06", "Vervoer", "Bus", "3.00")
+        ]
+
+        resultaat = sorteer_transacties(transacties, "datum")
+
+        self.assertEqual([t.id for t in resultaat], [2, 3, 1])
+
+    def test_sorteren_op_bedrag(self):
+        transacties = [
+            Transactie(1, "uitgave", "2026-12-07", "Boodschappen", "Supermarkt", "12.50"),
+            Transactie(2, "uitgave", "2026-12-05", "Wonen", "Huur", "900"),
+            Transactie(3, "uitgave", "2026-12-06", "Vervoer", "Bus", "3.00")
+        ]
+
+        resultaat = sorteer_transacties(transacties, "bedrag")
+
+        self.assertEqual([t.id for t in resultaat], [3, 1, 2])
+
+    def test_filter_maand_en_categorie(self):
+        transacties = [
+            Transactie(1, "uitgave", "2026-12-06", "Boodschappen", "Supermarkt", "12.50"),
+            Transactie(2, "uitgave", "2026-11-06", "Boodschappen", "Supermarkt", "15.00"),
+            Transactie(3, "uitgave", "2026-12-07", "Vervoer", "Bus", "3.00")
+    ]
+
+        resultaat = filter_op_maand_en_categorie(
+        transacties, "2026-12", "Boodschappen"
+    )
+
+        self.assertEqual(len(resultaat), 1)
+        self.assertEqual(resultaat[0].id, 1)    
 
     def test_filter_uitgaven(self):
         transacties = [

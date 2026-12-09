@@ -103,6 +103,24 @@ def filter_op_soort(transacties, soort):
         if transactie.soort == soort:
             gefilterde_transacties.append(transactie)
     return gefilterde_transacties
+def filter_op_maand_en_categorie(transacties, maand, categorie):
+    gefilterde_transacties = []
+
+    for transactie in transacties:
+        if transactie.datum.startswith(maand) and transactie.categorie == categorie:
+            gefilterde_transacties.append(transactie)
+
+    return gefilterde_transacties
+def sorteer_transacties(transacties, sorteer_op):
+    if sorteer_op == "datum":
+        return sorted(transacties, key=lambda transactie: transactie.datum)
+
+    elif sorteer_op == "bedrag":
+        return sorted(transacties, key=lambda transactie: transactie.bedrag)
+
+    else:
+        print("Ongeldige sorteermethode.")
+        return transacties
 
 def wijzig_transactie(transacties):
     if not transacties:
@@ -274,6 +292,8 @@ if __name__ == "__main__":
         print("1. Alle transacties")
         print("2. Alleen inkomsten")
         print("3. Alleen uitgaven")
+        print("4. Sorteren op datum")
+        print("5. Sorteren op bedrag")
         filter_keuze = input("Maak een keuze: ").strip()
         if  filter_keuze == "1":
             toon_transacties(transacties)
@@ -283,6 +303,13 @@ if __name__ == "__main__":
         elif filter_keuze == "3":
             uitgaven_transacties = [transactie for transactie in transacties if transactie.soort == "uitgave"]
             toon_transacties(uitgaven_transacties)
+        elif filter_keuze == "4":
+            gesorteerde_transacties = sorteer_transacties(transacties, "datum")
+            toon_transacties(gesorteerde_transacties)
+
+        elif filter_keuze == "5":
+            gesorteerde_transacties = sorteer_transacties(transacties, "bedrag")
+            toon_transacties(gesorteerde_transacties)   
 
     elif keuze == "3":
         wijzig_transactie(transacties)

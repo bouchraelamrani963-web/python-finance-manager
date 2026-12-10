@@ -13,7 +13,7 @@ categorieen = ["Salaris", "Boodschappen", "Wonen", "Vervoer", "Verzekeringen", "
 
 
 def toon_menu():
-    
+
     print("1. Transactie toevoegen")
     print("2. Transactie bekijken / zoeken")
     print("3. Transactie wijzigen of verwijderen")
@@ -21,12 +21,15 @@ def toon_menu():
     print("5. Maandoverzicht")
     print("0. Afsluiten")
 
-def voeg_transactie_toe(transacties):    
-    soort = input("Inkomst of uitgave?").strip().lower()
-    if soort not in ("inkomsten", "uitgave"):
-        print("ongeldige soort. kies 'inkomsten' of 'uitgave'")
-        return
-    
+def voeg_transactie_toe(transacties):
+    while True:
+        soort = input("Inkomsten of uitgave? ").strip().lower()
+
+        if soort in ("inkomsten", "uitgave"):
+            break
+
+        print("Ongeldige soort. Kies 'inkomsten' of 'uitgave'.")
+
     while True:
         datum = input("Datum (yyyy-mm-dd): ")
         try:
@@ -34,10 +37,10 @@ def voeg_transactie_toe(transacties):
             break
         except ValueError:
             print("Ongeldige datum. Gebruik het formaat yyyy-mm-dd.")
-            
+
     for i, categorie in enumerate(categorieen, start=1):
         print(f"{i}. {categorie}")
-    
+
     while True:
         try:
             keuze = int(input("Kies een categorie (nummer): "))
@@ -48,13 +51,13 @@ def voeg_transactie_toe(transacties):
                 print("Ongeldige keuze. Probeer opnieuw.")
         except ValueError:
             print("Ongeldige invoer. Voer een nummer in.")
-    
+
     while True:
         omschrijving = input("omschrijving:")
         if omschrijving.strip():
-            break        
+            break
         print("Omschrijving is verplicht.")
-   
+
     while True:
             bedrag = input("bedrag:")
             try:
@@ -69,7 +72,7 @@ def voeg_transactie_toe(transacties):
                 print("Bedrag moet groter zijn dan 0.")
                 continue
             break
-        
+
     nieuw_id = 1
 
     for bestaande_transactie in transacties:
@@ -89,10 +92,10 @@ def voeg_transactie_toe(transacties):
     bewaar_transacties(transacties)
     print("Transactie toegevoegd.")
 
-def toon_transacties(transacties):    
+def toon_transacties(transacties):
     if not transacties:
         print("Geen transacties gevonden.")
-        return 
+        return
     for transactie in transacties:
             object_dict = transactie.naar_dict()
             print(f"transactie: {object_dict['omschrijving']} {object_dict['categorie']}: {object_dict['bedrag']}: {object_dict['datum']}: {object_dict['soort']}: {object_dict['id']}")
@@ -123,6 +126,7 @@ def sorteer_transacties(transacties, sorteer_op):
         return transacties
 
 def wijzig_transactie(transacties):
+
     if not transacties:
         print("Geen transacties om te wijzigen.")
         return
@@ -222,6 +226,7 @@ def wijzig_transactie(transacties):
                     elif wijzig_keuze == "5":
                         nieuwe_soort = input("Inkomsten of uitgave? ").strip().lower()
 
+
                         if nieuwe_soort in ("inkomsten", "uitgave"):
                             transactie.soort = nieuwe_soort
                             break
@@ -283,10 +288,10 @@ def toon_maandoverzicht(transacties):
 if __name__ == "__main__":
  while True:
     toon_menu()
-    keuze = input("Maak een keuze:")
 
+    keuze = input("Maak een keuze:")
     if keuze == "1":
-        voeg_transactie_toe(transacties) 
+        voeg_transactie_toe(transacties)
 
     elif keuze == "2":
         print("1. Alle transacties")
@@ -299,7 +304,7 @@ if __name__ == "__main__":
             toon_transacties(transacties)
         elif filter_keuze == "2":
             inkomsten_transacties = [transactie for transactie in transacties if transactie.soort == "inkomsten"]
-            toon_transacties(inkomsten_transacties)        
+            toon_transacties(inkomsten_transacties)
         elif filter_keuze == "3":
             uitgaven_transacties = [transactie for transactie in transacties if transactie.soort == "uitgave"]
             toon_transacties(uitgaven_transacties)
@@ -309,7 +314,9 @@ if __name__ == "__main__":
 
         elif filter_keuze == "5":
             gesorteerde_transacties = sorteer_transacties(transacties, "bedrag")
-            toon_transacties(gesorteerde_transacties)   
+            toon_transacties(gesorteerde_transacties)
+        else:
+            print("Ongeldige keuze. Kies een nummer van 1 t/m 5.")
 
     elif keuze == "3":
         wijzig_transactie(transacties)
@@ -318,7 +325,7 @@ if __name__ == "__main__":
         categorie = input("Welke categorie? ").strip()
         maand = input("Voor welke maand? (YYYY-MM): ").strip()
         while True:
-            invoer = input("W:at is het budgetbedrag?").strip()
+            invoer = input("Wat is het budgetbedrag?").strip()
 
             try:
                 bedrag = Decimal(invoer.replace(",", "."))

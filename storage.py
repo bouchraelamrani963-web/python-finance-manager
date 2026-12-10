@@ -10,8 +10,11 @@ BESTAND_BUDGETTEN = Path(__file__).resolve().parent / "budgetten.json"
 def laad_transacties():
     if not BESTAND.exists():
         return []
-    with BESTAND.open("r", encoding="utf-8") as bestand:
-        gegevens = json.load(bestand)
+    try:
+        with BESTAND.open("r", encoding="utf-8") as bestand:
+            gegevens = json.load(bestand)
+    except json.JSONDecodeError:
+        raise SystemExit("Het JSON-bestand is beschadigd.") from None
 
     transacties = []
     for item in gegevens:

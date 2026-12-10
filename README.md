@@ -60,3 +60,6 @@ Gebruik het volgende commando in de terminal:
 py -m unittest -v
 
 Dit voert de beschikbare tests uit en toont per test of deze geslaagd is.
+
+test_main.py – Bevat automatische tests voor filters, sorteren en het maandoverzicht.
+test_storage.py – Bevat automatische tests voor het opslaan en laden van transacties.

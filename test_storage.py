@@ -44,3 +44,16 @@ class TestTransactieOpslag(TestCase):
                 resultaat = storage.laad_transacties()
 
                 self.assertEqual(resultaat, [])
+    def test_beschadigd_json_bestand(self):
+        with TemporaryDirectory() as tijdelijke_map:
+            bestand = Path(tijdelijke_map) / "transacties_test.json"
+            bestand.write_text("dit is geen geldige JSON", encoding="utf-8")
+
+            with patch("storage.BESTAND", bestand):
+                with self.assertRaisesRegex(SystemExit, "Het JSON-bestand is beschadigd."):
+                    storage.laad_transacties()
+
+            self.assertEqual(
+                bestand.read_text(encoding="utf-8"),
+                "dit is geen geldige JSON"
+            )
